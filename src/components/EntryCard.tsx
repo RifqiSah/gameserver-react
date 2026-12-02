@@ -4,15 +4,21 @@ import { parseConfiguration } from "../parsers";
 import { getServerStatus, formatPatchDate } from "../utils/gameServerUtils";
 import type { GameServerEntry } from "../types/gameServer";
 import PreDownloadBadge from "./Predownload";
+import { CARD_GAP, type GroupLayout } from "../utils/gameServerUtils";
 
 interface EntryCardProps {
   entry: GameServerEntry;
+  layout?: GroupLayout;
 }
 
-export default function EntryCard({ entry }: EntryCardProps) {
+export default function EntryCard({ entry, layout }: EntryCardProps) {
   const status = getServerStatus(entry);
   const accent = STATUS_CONFIG[status].fg;
   const sections = parseConfiguration(entry);
+
+  const flexBasis = layout
+    ? `calc((100% - ${CARD_GAP * (layout.columns - 1)}px) / ${layout.columns})`
+    : "260px";
 
   return (
     <div
@@ -23,9 +29,9 @@ export default function EntryCard({ entry }: EntryCardProps) {
         borderRadius: 8,
         padding: "16px 18px",
         // width: 260,
-        flex: "1 1 260px",
+        flex: layout ? `0 0 ${flexBasis}` : `1 1 ${flexBasis}`,
         minWidth: 220,
-        maxWidth: 360,
+        maxWidth: layout ? layout.cardMaxWidth : 360,
         boxSizing: "border-box" as const,
       }}
     >

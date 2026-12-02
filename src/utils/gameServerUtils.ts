@@ -7,6 +7,20 @@ import type {
 
 export const GAME_DISPLAY_NAME: Record<string, string> = {
   dn: "Dragon Nest",
+  hoyo: "Hoyoverse Games"
+};
+
+export const CARD_GAP = 14;
+export const PAGE_PADDING_X = 24;
+
+export interface GroupLayout {
+  columns: number;      // total cards per row
+  cardMaxWidth?: number; // optional or max width per card (px)
+}
+
+// Groups not listed here use the default (automatic) layout.
+export const GROUP_LAYOUT: Record<string, GroupLayout> = {
+  hoyo: { columns: 3 },
 };
 
 export function groupByGame(entries: GameServerEntry[]): GroupedEntries {
@@ -42,5 +56,6 @@ export function formatPatchDate(iso: string): string {
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
+    timeZoneName: "shortOffset",
   });
 }

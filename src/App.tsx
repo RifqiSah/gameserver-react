@@ -4,6 +4,7 @@ import GameTabs from "./components/GameTabs";
 import SummaryBar from "./components/SummaryBar";
 import EntryCard from "./components/EntryCard";
 import Footer from "./components/Footer";
+import { GROUP_LAYOUT, CARD_GAP, PAGE_PADDING_X } from "./utils/gameServerUtils";
 
 import './App.css';
 
@@ -43,6 +44,13 @@ export default function App() {
     );
   }
 
+  const layout = activeGameKey ? GROUP_LAYOUT[activeGameKey] : undefined;
+  const listMaxWidth = layout?.cardMaxWidth
+    ? layout.columns * layout.cardMaxWidth +
+      CARD_GAP * (layout.columns - 1) +
+      PAGE_PADDING_X * 2
+    : undefined;
+
   return (
     <div style={pageStyle}>
       <div style={{ flex: 1, width: "100%", maxWidth: 1200, margin: "0 auto" }}>
@@ -56,9 +64,18 @@ export default function App() {
           <>
             <SummaryBar entries={activeEntries} />
 
-            <div style={{ padding: "16px 24px 24px", display: "flex", flexWrap: "wrap", gap: 14 }}>
+            <div
+              style={{
+                padding: `16px ${PAGE_PADDING_X}px 24px`,
+                display: "flex",
+                flexWrap: "wrap",
+                gap: CARD_GAP,
+                boxSizing: "border-box",
+                maxWidth: listMaxWidth,
+              }}
+            >
               {activeEntries.map((entry) => (
-                <EntryCard key={entry.short_name} entry={entry} />
+                <EntryCard key={entry.short_name} entry={entry} layout={layout} />
               ))}
             </div>
           </>
