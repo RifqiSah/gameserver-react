@@ -1,4 +1,5 @@
 import type { GameServerEntry, ParsedSection, ParsedItem } from "../types/gameServer";
+import { toTitleCase } from "../utils/configEntryUtils";
 
 interface HoyoAsset {
   version: number;
@@ -38,10 +39,24 @@ export function parseHoyo(entry: GameServerEntry): ParsedSection[] {
   const cfg = entry.configuration as unknown as HoyoConfig;
   const items: ParsedItem[] = [];
 
-  items.push({ type: "heading", label: "Version" });
+  items.push({ type: "heading", label: "Version String" });
 
+  // long version string
   const version_name = parseVersionName(entry.short_name, entry, cfg);
   items.push({ type: "row", key: version_name, value: "" });
+
+  // detailed per resource
+  items.push({ type: "divider" });
+  items.push({ type: "heading", label: "Detail" });
+
+  const resources: Array<keyof HoyoConfig> = ["resource", "silence", "data", "asb_base", "asb", "lua", "ifix", "design"];
+  for (const key of resources) {
+    const assetDetail = cfg[key];
+    if (assetDetail) {
+      const value = `${assetDetail.version}_${assetDetail.suffix}` + (assetDetail?.suffix2 ? `_${assetDetail.suffix2}` : "")
+      items.push({ type: "row", key: toTitleCase(key), value, truncatable: true })
+    }
+  }
 
   return items.length > 0 ? [{ items }] : [];
 }
