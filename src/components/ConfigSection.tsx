@@ -40,19 +40,41 @@ function RenderedRow({ item }: { item: Extract<ParsedItem, { type: "row" }> }) {
   const isLong = item.truncatable === true && item.value.length > TRUNCATE_LENGTH;
   const displayValue = isLong ? truncateValue(item.value) : item.value;
 
-  // Lines without keys (e.g. IP addresses in Dragon Nest) — just full-width values
+  // Rows without a key (e.g. the hoyo version string): the value takes the
+  // full card width and wraps, limited to 2 lines.
+  // - wordBreak: "break-all" is required because these strings have no spaces,
+  //   so the browser would otherwise treat them as one unbreakable word.
+  // - minWidth: 0 is required on a flex child, otherwise it refuses to shrink
+  //   below its content width and overflows the card.
   if (!item.key) {
     return (
       <div
         style={{
+          display: "flex",
+          alignItems: "center",
           paddingTop: ROW_PADDING_Y,
           paddingBottom: ROW_PADDING_Y,
-          fontSize: 12,
-          color: "#d3d1c7",
-          fontFamily: "monospace",
         }}
       >
-        {item.value}
+        <span
+          title={item.value}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontSize: 12,
+            color: "#d3d1c7",
+            fontFamily: "monospace",
+            wordBreak: "break-all",
+            lineHeight: 1.4,
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 2,
+            overflow: "hidden",
+          }}
+        >
+          {item.value}
+        </span>
+        {isLong && <CopyButton text={item.value} />}
       </div>
     );
   }
@@ -109,7 +131,7 @@ export default function ConfigSection({ sections }: ConfigSectionProps) {
   if (sections.length === 0) return null;
 
   return (
-    <div style={{ borderTop: "1px solid #23252e", marginTop: 10, paddingTop: 6 }}>
+    <div style={{ borderTop: "1px solid #23252e", marginTop: 10, paddingTop: 6, minWidth: 0 }}>
       {sections.map((section, idx) => (
         <div key={idx}>
           {/* Section title (e.g. tier name: HD, SD, UHD) */}
