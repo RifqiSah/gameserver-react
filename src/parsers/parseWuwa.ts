@@ -25,9 +25,15 @@ interface VideoVersion {
   update_time: number;
 }
 
+interface OptionalResource {
+  name: string;
+  version: string;
+}
+
 interface TierConfig {
   video_version: VideoVersion | null;
   resource_version: string;
+  optional_resource_version?: OptionalResource[];
 }
 
 interface WuwaTiers {
@@ -54,20 +60,32 @@ function parseTier(name: string, tier: TierConfig): ParsedSection {
 
   items.push({ type: "row", key: "Resource Version", value: tier.resource_version });
 
-  if (tier.video_version) {
-    items.push({ type: "heading", label: "Video Version" });
-    items.push({
-      type: "row",
-      key: "Sha",
-      value: tier.video_version.sha,
-      truncatable: true,
-    });
-    items.push({
-      type: "row",
-      key: "Update Time",
-      value: String(tier.video_version.update_time),
-    });
-  }
+  // if (tier.video_version) {
+  //   items.push({ type: "heading", label: "Video Version" });
+  //   items.push({
+  //     type: "row",
+  //     key: "SHA",
+  //     value: tier.video_version.sha,
+  //     truncatable: true,
+  //   });
+  //   items.push({
+  //     type: "row",
+  //     key: "Update Time",
+  //     value: String(tier.video_version.update_time),
+  //   });
+  // }
+
+  // if (tier.optional_resource_version) {
+  //   items.push({ type: "heading", label: "Optional Resource Version" });
+  //   for (const opt of tier.optional_resource_version) {
+  //     items.push({
+  //       type: "row",
+  //       key: opt.name,
+  //       value: opt.version,
+  //       truncatable: true,
+  //     })
+  //   }
+  // }
 
   return { title: name.toUpperCase(), items };
 }
@@ -78,7 +96,7 @@ export function parseWuwa(entry: GameServerEntry): ParsedSection[] {
 
   // 1. Tier sections (HD, SD, UHD, Common)
   if (cfg.tiers) {
-    const tierOrder: Array<keyof WuwaTiers> = ["hd", "sd", "uhd", "common"];
+    const tierOrder: Array<keyof WuwaTiers> = ["common", "sd", "hd", "uhd"];
     for (const key of tierOrder) {
       const tier = cfg.tiers[key];
       if (tier) {
